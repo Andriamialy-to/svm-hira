@@ -191,7 +191,7 @@ function openSong(i){
   document.getElementById("home").style.display="none";
   document.getElementById("slide").style.display="block";
   document.body.style.overflow="hidden";
-  history.pushState({page:"hira"},"");
+  location.hash="hira";
   buildWheel();
 }
 function buildWheel(){
@@ -234,11 +234,17 @@ function restartAuto(){
   barTimer=setInterval(()=>fill.style.width=Math.min(100,(Date.now()-start)/(speed*1000)*100)+"%",100);
   timer=setTimeout(()=>{if(current<pages.length-1)move(1)},speed*1000);
 }
-function openPanel(id){closePanels();document.getElementById(id).style.display="block";
+function hidePanels(){document.querySelectorAll(".panel").forEach(p=>p.style.display="none")}
+function openPanel(id){
+  hidePanels();document.getElementById(id).style.display="block";
+  if(location.hash!=="#panel")location.hash="panel";
   if(id==="admin"&&!document.getElementById("sections").children.length)addSection("Andininy");
   document.getElementById("token").value=localStorage.getItem("svm-token")||"";
 }
-function closePanels(){document.querySelectorAll(".panel").forEach(p=>p.style.display="none")}
+function closePanels(){
+  if(location.hash==="#panel")history.back();
+  else hidePanels();
+}
 function setMode(m){
   document.body.classList.remove("light");
   if(m==="light")document.body.classList.add("light");
@@ -254,12 +260,23 @@ function setBg(c){
 }
 function setFont(f){document.body.style.fontFamily=f}
 function closeSlide(fromBack){
-  auto=false;clearTimeout(timer);closePanels();
+  if(!currentSong){closePanels();return;}
+  auto=false;clearTimeout(timer);hidePanels();
   document.getElementById("slide").style.display="none";
   document.getElementById("home").style.display="block";
   document.body.style.overflow=""; currentSong=null;
-  if(!fromBack&&history.state&&history.state.page==="hira")history.back();
+  if(!fromBack){
+    if(location.hash==="#panel")history.go(-2);
+    else if(location.hash==="#hira")history.back();
+  }
 }
+
+// RETOUR : Back an'ny phone
+window.onhashchange=function(){
+  if(location.hash==="#panel")return;
+  hidePanels();
+  if(location.hash!=="#hira"&&currentSong)closeSlide(true);
+};
 
 // ADMIN : manampy hira, manoratra any amin'ny GitHub
 function addSection(kind){
@@ -316,12 +333,8 @@ addEventListener("touchend",e=>{
 });
 addEventListener("resize",rebuild);
 
-window.onpopstate=function(){
-  if(currentSong)closeSlide(true);
-};
-
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 checkUpdate(false);
 </script>
 </body>
-</html>
+</html> 
