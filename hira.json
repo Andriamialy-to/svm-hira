@@ -1,30 +1,34 @@
 {
-  "version": 1,
+  "version": 2,
   "songs": [
     {
-      "titre": "Soraty eto ny titre voalohany",
+      "titre": "Hira Andrana",
       "sections": [
         {
           "type": "Andininy 1",
           "lines": [
-            "Soraty eto ny tsipika voalohany",
-            "Soraty eto ny tsipika faharoa",
-            "Soraty eto ny tsipika fahatelo",
-            "Soraty eto ny tsipika fahefatra"
+            "Maraina vaovao indray,",
+            "Miposaka ny masoandro,",
+            "Misaotra izahay Ray,",
+            "Noho ny fitahianao."
           ]
         },
         {
           "type": "Fiverenana",
           "lines": [
-            "Soraty eto ny fiverenana",
-            "Tsipika faharoa amin'ny fiverenana"
+            "Mihira isika anio,",
+            "Faly ny fontsika,",
+            "Midera an'Andriamanitra,",
+            "Amin'ny fo madio."
           ]
         },
         {
           "type": "Andininy 2",
           "lines": [
-            "Soraty eto ny andininy faharoa",
-            "Tsipika faharoa"
+            "Miaraka ny sampana,",
+            "Mifankatia hatrany,",
+            "Mihira sy mivavaka,",
+            "Amin'ny feo iray ihany."
           ]
         }
       ]
