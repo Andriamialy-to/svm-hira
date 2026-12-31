@@ -191,6 +191,7 @@ function openSong(i){
   document.getElementById("home").style.display="none";
   document.getElementById("slide").style.display="block";
   document.body.style.overflow="hidden";
+  history.pushState({page:"hira"},"");
   buildWheel();
 }
 function buildWheel(){
@@ -252,11 +253,12 @@ function setBg(c){
   document.body.classList.toggle("light",c==="#fff");
 }
 function setFont(f){document.body.style.fontFamily=f}
-function closeSlide(){
+function closeSlide(fromBack){
   auto=false;clearTimeout(timer);closePanels();
   document.getElementById("slide").style.display="none";
   document.getElementById("home").style.display="block";
   document.body.style.overflow=""; currentSong=null;
+  if(!fromBack&&history.state&&history.state.page==="hira")history.back();
 }
 
 // ADMIN : manampy hira, manoratra any amin'ny GitHub
@@ -313,6 +315,10 @@ addEventListener("touchend",e=>{
   if(dy<-40)move(1); if(dy>40)move(-1);
 });
 addEventListener("resize",rebuild);
+
+window.onpopstate=function(){
+  if(currentSong)closeSlide(true);
+};
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 checkUpdate(false);
