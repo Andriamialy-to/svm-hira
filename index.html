@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVM Hira</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<style>
+:root{--bg:#000;--fg:#fff;--card:#1a1a1a;--accent:#00c853}
+body.light{--bg:#fff;--fg:#111;--card:#eee}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial;overflow-x:hidden}
+header{display:flex;gap:8px;padding:12px;align-items:center}
+header b{font-size:18px}
+input,textarea{padding:12px;border-radius:12px;border:1px solid #555;font-size:16px;box-sizing:border-box}
+#search{flex:1;border-radius:25px;min-width:0}
+button{background:var(--accent);color:#fff;border:none;padding:12px 16px;border-radius:25px;font-size:15px}
+.hira{background:var(--card);padding:15px;margin:10px;border-radius:12px;text-align:left}
+.hira small{opacity:.7}
+#status{padding:0 15px;opacity:.7;font-size:13px}
+#slide{display:none;height:100vh;overflow:hidden;position:relative;touch-action:none}
+#gear{position:absolute;top:10px;right:10px;z-index:20;background:rgba(80,80,80,.55);width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}
+#sizeBtns{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:10px;background:rgba(80,80,80,.55);padding:6px 10px;border-radius:30px}
+#sizeBtns button{width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;background:#333}
+#fontInfo{min-width:34px;text-align:center;font-size:17px}
+#scene{height:100vh;position:relative;overflow:hidden;perspective:800px;touch-action:none}
+#wheel{position:absolute;inset:0;transform-style:preserve-3d}
+.page{position:absolute;left:0;right:0;top:50%;box-sizing:border-box;padding:14px 10px;background:var(--card);border-top:1px solid #555;border-bottom:1px solid #555;text-align:left;transition:all .65s ease;line-height:1.4}
+.page b{font-size:13px;opacity:.6;display:block;margin-bottom:6px}
+.page div{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+#bar{position:absolute;top:0;left:0;right:0;height:5px;background:#333;z-index:20}
+#barFill{height:100%;width:0;background:var(--accent)}
+.panel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;overflow:auto}
+.box{background:var(--bg);color:var(--fg);margin:16px;padding:18px;border-radius:16px;text-align:left}
+.box button{margin:4px;background:#333;min-width:48px}
+.box input,.box textarea{width:100%;margin:6px 0}
+.swatch{width:42px;height:42px;border-radius:50%!important;padding:0!important;min-width:42px!important}
+</style>
+</head>
+<body>
+
+<div id="home">
+<header>
+<b>SVM Hira</b>
+<input id="search" placeholder="Karohy titre na tonony..." oninput="renderList()">
+<button onclick="openPanel('settings')">⚙</button>
+</header>
+<div id="status">Misintona hira...</div>
+<div id="list"></div>
+</div>
+
+<div id="slide">
+<div id="bar"><div id="barFill"></div></div>
+<button id="gear" onclick="openPanel('settings')">⚙</button>
+<div id="scene" onclick="tapSlide(event)"><div id="wheel"></div></div>
+<div id="sizeBtns">
+<button onclick="fontSize(-1)">-</button>
+<span id="fontInfo">17</span>
+<button onclick="fontSize(1)">+</button>
+</div>
+</div>
+
+<div id="settings" class="panel"><div class="box">
+<h3>⚙ Fanamboarana</h3>
+<p><b>Hira</b></p>
+<button onclick="checkUpdate(true)">Mise à jour hira</button>
+<button onclick="openPanel('admin')">+ Hira vaovao</button>
+<p><b>Mode</b></p>
+<button onclick="setMode('default')">Par défaut</button>
+<button onclick="setMode('light')">Light</button>
+<button onclick="setMode('dark')">Dark</button>
+<p><b>Loko background</b></p>
+<button class="swatch" style="background:#000" onclick="setBg('#000')"></button>
+<button class="swatch" style="background:#fff" onclick="setBg('#fff')"></button>
+<button class="swatch" style="background:#0a1a3a" onclick="setBg('#0a1a3a')"></button>
+<button class="swatch" style="background:#0a2a12" onclick="setBg('#0a2a12')"></button>
+<button class="swatch" style="background:#2a0a3a" onclick="setBg('#2a0a3a')"></button>
+<p><b>Font</b></p>
+<button onclick="setFont('Arial')">Tsotra</button>
+<button onclick="setFont('Georgia')">Boky</button>
+<button onclick="setFont('Verdana')">Matevina</button>
+<button onclick="setFont('Courier New')">Milina</button>
+<p><b>Tsipika isaky ny pejy</b></p>
+<button onclick="setLines(2)">2</button><button onclick="setLines(3)">3</button>
+<button onclick="setLines(4)">4</button><button onclick="setLines(5)">5</button>
+<p><b>Mode Auto</b></p>
+<button onclick="toggleAuto()" id="autoBtn">Auto: OFF</button>
+<button onclick="setSpeed(-1)">-</button><span id="speedInfo">10s</span>
+<button onclick="setSpeed(1)">+</button>
+<br><br>
+<button onclick="closePanels()" style="background:var(--accent)">Akatona</button>
+<button onclick="closeSlide()">Miala amin'ny hira</button>
+</div></div>
+
+<div id="admin" class="panel"><div class="box">
+<h3>+ Hira vaovao</h3>
+<p>Clé secrète GitHub, indray mandeha ihany, voatahiry ao amin'ity téléphone ity</p>
+<input id="token" type="password" placeholder="Token GitHub">
+<p>Titre</p>
+<input id="newTitre" placeholder="Titre an'ny hira">
+<div id="sections"></div>
+<button onclick="addSection('Andininy')">+ Andininy</button>
+<button onclick="addSection('Fiverenana')">+ Fiverenana</button>
+<br><br>
+<button onclick="saveSong()" style="background:var(--accent)">Enregistrer</button>
+<button onclick="closePanels()">Akatona</button>
+<p id="adminStatus"></p>
+</div></div>
+
+<script>
+const OWNER="Andriamialy-to", REPO="svm-hira";
+let SONGS=[], version=0;
+let linesPerPage=4, fontPx=17, auto=false, speed=10;
+let pages=[], current=0, currentSong=null, timer=null, barTimer=null;
+let anchor={section:0,line:0};
+
+function setStatus(t){document.getElementById("status").textContent=t}
+
+async function checkUpdate(manual){
+  try{
+    const res=await fetch("hira.json?t="+Date.now(),{cache:"no-store"});
+    const data=await res.json();
+    if(data.version!==version){
+      SONGS=data.songs; version=data.version;
+      localStorage.setItem("svm-hira",JSON.stringify(data));
+      renderList();
+      setStatus("Hira "+SONGS.length+" • version "+version);
+      if(manual)alert("Vita ny mise à jour, hira "+SONGS.length);
+    }else{
+      setStatus("Hira "+SONGS.length+" • version "+version+" • efa vaovao");
+      if(manual)alert("Efa vaovao, tsy misy miampy");
+    }
+  }catch(e){
+    const saved=localStorage.getItem("svm-hira");
+    if(saved){
+      const data=JSON.parse(saved);
+      SONGS=data.songs; version=data.version; renderList();
+      setStatus("Tsy misy internet • hira voatahiry "+SONGS.length);
+    }else setStatus("Tsy misy internet, mbola tsy misy hira voatahiry");
+    if(manual)alert("Tsy misy internet");
+  }
+}
+
+function renderList(){
+  const q=document.getElementById("search").value.toLowerCase().trim();
+  let items=SONGS.map((s,i)=>{
+    const inTitle=s.titre.toLowerCase().includes(q);
+    let snippet="";
+    s.sections.forEach(sec=>sec.lines.forEach(l=>{
+      if(!snippet&&l.toLowerCase().includes(q))snippet=l;
+    }));
+    return{s,i,inTitle,snippet,found:!q||inTitle||snippet};
+  }).filter(x=>x.found);
+  items.sort((a,b)=>(b.inTitle-a.inTitle)||a.s.titre.localeCompare(b.s.titre));
+  document.getElementById("list").innerHTML=items.map(x=>
+    `<div class="hira" onclick="openSong(${x.i})"><b>${x.s.titre}</b>
+    ${q&&!x.inTitle&&x.snippet?`<br><small>"...${x.snippet}..."</small>`:""}</div>`
+  ).join("")||"<p style='padding:15px'>Tsy hita</p>";
+}
+
+function wrapLine(line){
+  const maxChars=Math.max(4,Math.floor((innerWidth-20)/(fontPx*0.52)));
+  let out=[],cur="";
+  line.split(" ").forEach(w=>{
+    while(w.length>maxChars){
+      if(cur){out.push(cur);cur="";}
+      out.push(w.slice(0,maxChars)); w=w.slice(maxChars);
+    }
+    if(!cur)cur=w;
+    else if((cur+" "+w).length<=maxChars)cur+=" "+w;
+    else{out.push(cur);cur=w;}
+  });
+  if(cur)out.push(cur);
+  return out;
+}
+function paginate(song){
+  pages=[];
+  song.sections.forEach((sec,si)=>{
+    let visual=[];
+    sec.lines.forEach((line,li)=>wrapLine(line).forEach(p=>visual.push({text:p,line:li})));
+    for(let i=0;i<visual.length;i+=linesPerPage){
+      const chunk=visual.slice(i,i+linesPerPage);
+      pages.push({type:sec.type,section:si,startLine:chunk[0].line,lines:chunk.map(c=>c.text)});
+    }
+  });
+}
+function openSong(i){
+  currentSong=SONGS[i]; paginate(currentSong);
+  current=0; anchor={section:0,line:0};
+  document.getElementById("home").style.display="none";
+  document.getElementById("slide").style.display="block";
+  document.body.style.overflow="hidden";
+  buildWheel();
+}
+function buildWheel(){
+  document.getElementById("wheel").innerHTML=pages.map(p=>
+    `<div class="page"><b>${p.type}</b><div style="font-size:${fontPx}px">${p.lines.join("\n")}</div></div>`).join("");
+  renderWheel();
+}
+function renderWheel(){
+  [...document.getElementById("wheel").children].forEach((el,i)=>{
+    const d=i-current, ad=Math.abs(d);
+    el.style.transform=`translateY(calc(-50% + ${d*34}vh)) rotateX(${d*-42}deg) translateZ(${-ad*90}px) scale(${d===0?1:.88})`;
+    el.style.opacity=ad>2?0:d===0?1:ad===1?.55:.18;
+    el.style.zIndex=10-ad;
+  });
+  if(pages[current])anchor={section:pages[current].section,line:pages[current].startLine};
+  restartAuto();
+}
+function move(s){current=Math.max(0,Math.min(pages.length-1,current+s));renderWheel()}
+function tapSlide(e){move(e.clientX>innerWidth/2?1:-1)}
+function rebuild(){
+  if(!currentSong)return;
+  paginate(currentSong);
+  let idx=0;
+  for(let i=pages.length-1;i>=0;i--)
+    if(pages[i].section===anchor.section&&pages[i].startLine<=anchor.line){idx=i;break;}
+  current=idx; buildWheel();
+}
+function setLines(n){linesPerPage=n;rebuild()}
+function fontSize(d){
+  fontPx=Math.max(10,Math.min(100,fontPx+d));
+  document.getElementById("fontInfo").textContent=fontPx; rebuild();
+}
+function toggleAuto(){auto=!auto;document.getElementById("autoBtn").textContent="Auto: "+(auto?"ON":"OFF");restartAuto()}
+function setSpeed(d){speed=Math.max(3,Math.min(30,speed+d));document.getElementById("speedInfo").textContent=speed+"s";restartAuto()}
+function restartAuto(){
+  clearTimeout(timer);clearInterval(barTimer);
+  const fill=document.getElementById("barFill"); if(fill)fill.style.width="0";
+  if(!auto||!currentSong)return;
+  let start=Date.now();
+  barTimer=setInterval(()=>fill.style.width=Math.min(100,(Date.now()-start)/(speed*1000)*100)+"%",100);
+  timer=setTimeout(()=>{if(current<pages.length-1)move(1)},speed*1000);
+}
+function openPanel(id){closePanels();document.getElementById(id).style.display="block";
+  if(id==="admin"&&!document.getElementById("sections").children.length)addSection("Andininy");
+  document.getElementById("token").value=localStorage.getItem("svm-token")||"";
+}
+function closePanels(){document.querySelectorAll(".panel").forEach(p=>p.style.display="none")}
+function setMode(m){
+  document.body.classList.remove("light");
+  if(m==="light")document.body.classList.add("light");
+  if(m==="default"&&matchMedia("(prefers-color-scheme: light)").matches)document.body.classList.add("light");
+  const light=document.body.classList.contains("light");
+  document.documentElement.style.setProperty("--bg",light?"#fff":"#000");
+  document.documentElement.style.setProperty("--fg",light?"#111":"#fff");
+}
+function setBg(c){
+  document.documentElement.style.setProperty("--bg",c);
+  document.documentElement.style.setProperty("--fg",c==="#fff"?"#111":"#fff");
+  document.body.classList.toggle("light",c==="#fff");
+}
+function setFont(f){document.body.style.fontFamily=f}
+function closeSlide(){
+  auto=false;clearTimeout(timer);closePanels();
+  document.getElementById("slide").style.display="none";
+  document.getElementById("home").style.display="block";
+  document.body.style.overflow=""; currentSong=null;
+}
+
+// ADMIN : manampy hira, manoratra any amin'ny GitHub
+function addSection(kind){
+  const box=document.getElementById("sections");
+  const n=[...box.querySelectorAll("[data-kind='Andininy']")].length+1;
+  const div=document.createElement("div");
+  div.dataset.kind=kind;
+  div.innerHTML=`<p><b>${kind}${kind==="Andininy"?" "+n:""}</b></p>
+    <textarea rows="4" placeholder="Tsipika iray isaky ny andalana"></textarea>`;
+  box.appendChild(div);
+}
+function b64encode(str){return btoa(unescape(encodeURIComponent(str)))}
+function b64decode(str){return decodeURIComponent(escape(atob(str.replace(/\n/g,""))))}
+async function saveSong(){
+  const token=document.getElementById("token").value.trim();
+  const titre=document.getElementById("newTitre").value.trim();
+  const st=document.getElementById("adminStatus");
+  if(!token||!titre){st.textContent="Fenoy ny token sy ny titre";return;}
+  localStorage.setItem("svm-token",token);
+  let sections=[];
+  document.querySelectorAll("#sections > div").forEach(div=>{
+    const lines=div.querySelector("textarea").value.split("\n").map(x=>x.trim()).filter(Boolean);
+    if(lines.length)sections.push({type:div.querySelector("b").textContent,lines});
+  });
+  if(!sections.length){st.textContent="Fenoy farafahakeliny andininy iray";return;}
+  st.textContent="Mandefa any amin'ny GitHub...";
+  try{
+    const api=`https://api.github.com/repos/${OWNER}/${REPO}/contents/hira.json`;
+    const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+    const getRes=await fetch(api,{headers});
+    const file=await getRes.json();
+    const data=JSON.parse(b64decode(file.content));
+    data.songs.push({titre,sections});
+    data.version=(data.version||0)+1;
+    const putRes=await fetch(api,{method:"PUT",headers,
+      body:JSON.stringify({message:"Hira vaovao: "+titre,
+        content:b64encode(JSON.stringify(data,null,2)),sha:file.sha})});
+    if(!putRes.ok)throw new Error(await putRes.text());
+    st.textContent="Vita, niampy ny hira. Version "+data.version;
+    document.getElementById("newTitre").value="";
+    document.getElementById("sections").innerHTML=""; addSection("Andininy");
+    checkUpdate(false);
+  }catch(e){st.textContent="Tsy nety: "+e.message;}
+}
+
+let startY=0;
+addEventListener("touchstart",e=>startY=e.touches[0].clientY,{passive:true});
+addEventListener("touchmove",e=>{if(currentSong)e.preventDefault()},{passive:false});
+addEventListener("touchend",e=>{
+  if(!currentSong)return;
+  if(e.target.closest("#sizeBtns")||e.target.closest("#gear"))return;
+  const dy=e.changedTouches[0].clientY-startY;
+  if(dy<-40)move(1); if(dy>40)move(-1);
+});
+addEventListener("resize",rebuild);
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+checkUpdate(false);
+</script>
+</body>
+</html>
