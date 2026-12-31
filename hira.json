@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "songs": [
+    {
+      "titre": "Soraty eto ny titre voalohany",
+      "sections": [
+        {
+          "type": "Andininy 1",
+          "lines": [
+            "Soraty eto ny tsipika voalohany",
+            "Soraty eto ny tsipika faharoa",
+            "Soraty eto ny tsipika fahatelo",
+            "Soraty eto ny tsipika fahefatra"
+          ]
+        },
+        {
+          "type": "Fiverenana",
+          "lines": [
+            "Soraty eto ny fiverenana",
+            "Tsipika faharoa amin'ny fiverenana"
+          ]
+        },
+        {
+          "type": "Andininy 2",
+          "lines": [
+            "Soraty eto ny andininy faharoa",
+            "Tsipika faharoa"
+          ]
+        }
+      ]
+    }
+  ]
+}
